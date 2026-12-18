@@ -32,6 +32,8 @@ export const Route = createFileRoute("/_authenticated")({
     }
     if (!access.allowed) {
       context.queryClient.removeQueries({ queryKey: ["access"] });
+      // O aviso fica guardado porque sair da conta refaz esta checagem e trocaria o destino.
+      window.sessionStorage.setItem("acesso-negado", "1");
       await supabase.auth.signOut();
       throw redirect({ to: "/auth", search: { negado: true } });
     }

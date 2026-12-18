@@ -42,7 +42,9 @@ function translate(message: string): string {
 }
 
 function AuthPage() {
-  const { negado } = Route.useSearch();
+  const search = Route.useSearch();
+  const [flagged, setFlagged] = useState(false);
+  const negado = search.negado === true || flagged;
   const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("senha");
   const [email, setEmail] = useState("");
@@ -53,6 +55,11 @@ function AuthPage() {
 
   // Quem chega pelo link do e-mail (ou já está logado) segue direto para o app.
   useEffect(() => {
+    if (window.sessionStorage.getItem("acesso-negado")) {
+      window.sessionStorage.removeItem("acesso-negado");
+      setFlagged(true);
+      return;
+    }
     if (negado) return;
     void supabase.auth.getSession().then(({ data }) => {
       if (data.session) void navigate({ to: "/inicio", replace: true });
