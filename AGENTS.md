@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Arquitetura do app
+
+- Dados lidos e gravados direto do navegador com o cliente do Lovable Cloud; o acesso é garantido pelo RLS (função `public.is_allowed()`), não por código do app. Por quê: clínica única, sem lógica privilegiada no servidor.
+- Tudo que exige login fica em `src/routes/_authenticated/` (`ssr: false`); o portão em `route.tsx` também confere `is_allowed()` e desloga quem não está liberado. Por quê: a checagem é no login, não no cadastro.
+- Uma única consulta (`appDataQuery` em `src/lib/data.ts`) carrega todas as tabelas; gravações passam por `useDb()` (atualiza a tela na hora e salva sozinho). Por quê: tudo precisa recalcular na hora.
+- Fórmulas ficam só em `src/lib/pricing.ts` (funções puras, testadas em `src/test/pricing.test.ts`); telas não repetem cálculo. Formatação pt-BR só em `src/lib/format.ts`.
